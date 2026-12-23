@@ -32,8 +32,8 @@ Connecting Meta and approving changes inside AdSage is planned for version 2. Th
 | File | What it is |
 |---|---|
 | [Product note](docs/Avilash_Rath_2511048_IIMB_Razorpay_ProductNote.pdf) | One page on the problem, solution and metrics |
-| [Pitch deck](docs/Avilash_Rath_2511048_IIMB_Razorpay_PitchDeck.pptx) | Six slides |
-| [Demo video](docs/Avilash_Rath_2511048_IIMB_Razorpay_PitchVideo.mp4) | 84 seconds. Use the download button if it doesn't play on GitHub |
+| [Pitch deck](docs/Avilash%20Rath_2511048_IIMB_Razorpay_PitchDeck.pptx) | Six slides |
+| [Demo video](docs/Avilash%20Rath_2511048_IIMB_Razorpay_PitchVideo.mp4) | 84 seconds. Use the download button if it doesn't play on GitHub |
 | [AI build log](docs/Avilash_Rath_2511048_IIMB_Razorpay_AIBuildLog.md) | Tools, prompts, a rejected idea, limits and checks |
 
 ## What is real and what is simulated
