@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>AdSage prototype</title>
+<meta name="claude:search" content="A clickable product prototype called AdSage, a concept for an online store owner who runs ads. She uploads a screenshot of her ads, confirms the ad names, and sees which ads bring in money she keeps after refused cash-on-delivery parcels. It suggests one budget move, says wait when a new ad has too few orders, and previews a later version with approvals. Black top bar, left menu, white rounded cards and a blue banner. Sample data.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@500;600;700&display=swap">
+<style>
+/* Soft card layout with one coloured banner per page. Colours are Razorpay's: #305eff, navy #0d1a48 */
+:root{color-scheme:light only!important;--blue:#305eff;--blue-d:#1f45d8;--navy:#0d1a48;--soft:#5b6685;--line:#e9edf6;--page:#f2f5fc;--field:#f7f9fe;--tint:#edf2ff;--good:#0a7a45;--good-bg:#e0f6ea;--warn:#875000;--warn-bg:#fff0d4;--bad:#b9281f;--bad-bg:#ffe9e7}
+*{box-sizing:border-box;min-width:0}
+html{background:#000}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#000;color:var(--navy);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"TASA Orbiter","Inter Tight",Inter,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:28px;font-weight:600}h2{font-size:17px;font-weight:600}h3{font-size:15px;font-weight:600}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #9db4ff;outline-offset:2px}h1:focus{outline:none}
+.muted{color:var(--soft)}.small{font-size:13.5px}
+
+/* Razorpay-style frame: black bar on top, grey-pill menu on the left */
+.top{display:flex;align-items:stretch;gap:28px;padding:0 24px;min-height:60px;color:#fff}
+.logo{display:flex;align-items:center;width:178px;flex:none;font:700 23px "TASA Orbiter",Inter,sans-serif;letter-spacing:-.02em}
+.here{display:flex;align-items:center;padding:0 20px;font-weight:600;font-size:14.5px;background:radial-gradient(ellipse 70% 85% at 50% 110%,#2f5cff 0,#0e2270 55%,transparent 76%);box-shadow:inset 0 -3px #6f93ff}
+.who{margin-left:auto;display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:13.5px;text-align:right}.who .muted{color:#aeb8cf}
+.face{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:600;flex:none}
+.frame{flex:1;display:grid;grid-template-columns:212px minmax(0,1fr);background:var(--page);border-radius:14px 14px 0 0;margin:0 6px;overflow:clip}
+.tabs{background:#fafbfd;border-right:1px solid #e3e8f2;padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+.tabs button{display:flex;align-items:center;gap:11px;background:none;border:0;border-radius:9px;padding:10px 12px;min-height:44px;font-weight:500;font-size:14.5px;color:#2d3757;text-align:left;white-space:nowrap}
+.tabs button:hover{background:#eef1f7}.tabs button[aria-current]{background:#e2e6ef;color:var(--navy);font-weight:600}
+.tabs hr{width:100%;border:0;border-top:1px solid #e3e8f2;margin:8px 0}.tabs .v2{margin-left:auto}
+.tabs svg,.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.in{max-width:1200px;margin:0 auto;padding:0 24px;width:100%}
+.crumb{display:flex;align-items:center;gap:8px;min-height:54px;font-size:14px;color:var(--soft)}
+.crumb button{background:none;border:0;color:var(--blue);font-weight:600;padding:10px 0}.crumb button:hover{text-decoration:underline}
+.crumb .end{margin-left:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px;align-items:start}
+.rail,.stack{display:grid;gap:18px}.rail{gap:16px}
+.card{background:#fff;border-radius:20px;padding:24px}
+.sec{margin-top:26px}.sec>h2{margin-bottom:4px}
+
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:28px 30px;color:#fff;background:linear-gradient(100deg,#1c36a8,var(--blue) 75%)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.08;pointer-events:none}
+.hero::before{width:300px;height:300px;right:-50px;top:-20px}.hero::after{width:190px;height:190px;left:24%;top:-130px}
+.hero>*{position:relative}.hero p{color:#e6ecff;margin-top:10px;max-width:56ch;font-size:15.5px}
+.hero.split{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center}
+.nums{display:flex;gap:26px;text-align:right}.nums b{display:block;font:600 32px/1.1 "TASA Orbiter",Inter,sans-serif;white-space:nowrap}.nums span{font-size:13.5px;color:#e6ecff}
+
+.btn{border:0;border-radius:13px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;padding:13px 22px;min-height:50px}
+.btn:hover{background:var(--blue-d)}.btn.wide{width:100%}
+.btn.alt{background:#fff;color:var(--blue)}.btn.alt:hover{background:#e6edff}.card .btn.alt{background:var(--tint)}.card .btn.alt:hover{background:#dfe8ff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair .btn{padding:13px 8px}
+.link{background:none;border:0;color:var(--blue-d);font-weight:600;font-size:14px;padding:10px 0;min-height:44px;text-align:left}.link:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.good{background:var(--good-bg);color:var(--good)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}.plain{background:#e9edf6;color:#3d486b}
+.v2{display:inline-block;font:600 12px Inter,sans-serif;background:var(--navy);color:#fff;border-radius:20px;padding:2px 9px}
+.v2bar{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:14px;margin-bottom:18px}
+.err{background:var(--bad-bg);color:#8a1c15;border-radius:14px;padding:14px 16px;font-size:14px}
+.field{background:var(--field);border:1px solid #cdd6ea;border-radius:11px;padding:10px 12px;min-height:46px;width:100%;font-size:15px}
+input.field{text-align:right}
+.big{font:600 34px/1.1 "TASA Orbiter",Inter,sans-serif}
+
+.drop{border:2px dashed #b9c8f5;background:var(--field);border-radius:18px;padding:38px 24px;text-align:center;margin-top:20px}.drop.over{border-color:var(--blue);background:var(--tint)}
+.drop .ico{width:54px;height:54px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}.drop .ico svg{width:25px;height:25px}
+.drop p{margin:6px 0 20px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th{font-weight:500;font-size:13.5px;color:var(--soft)}.tbl th,.tbl td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{padding-left:0}.tbl tr:last-child td{border-bottom:0}
+.tbl.sm{font-size:13px}.tbl.sm th,.tbl.sm td{padding:10px 5px}.tbl.sm th{font-size:13px}.tbl.sm .r{text-align:right}
+.tbl.sm th,.tbl.sm td{padding:10px 3px}.tbl.sm th:first-child,.tbl.sm td:first-child{padding-left:0}.tbl.sm th:last-child,.tbl.sm td:last-child{padding-right:0}.rail .card.scroll{padding:22px 18px}
+.scroll{overflow-x:auto}
+.mrow,.mhead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 104px 122px;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.mhead{font-size:13.5px;color:var(--soft);border-top:0;padding:18px 0 9px}.mrow b{overflow-wrap:anywhere}
+.shot img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px}
+
+.ln{display:grid;grid-template-columns:168px minmax(0,1fr) 122px 62px;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.trk{position:relative;height:46px}.trk::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:#e3e8f3}
+.rng{position:absolute;top:15px;height:16px;border-radius:8px}.rng.good{background:#1fa463}.rng.warn{background:#eda92f}.rng.bad{background:#e0473c}.rng.plain{background:#8593b5}
+.dot{position:absolute;top:15px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #6a769a;transform:translateX(-50%)}
+.be{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--navy)}
+.lab{position:absolute;font-size:13px;white-space:nowrap;transform:translateX(-50%)}.lab.u{top:-6px;color:var(--soft)}.lab.d{top:33px;font-weight:600;background:#fff;padding:0 5px;line-height:1.3}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:8px 0 14px}.key span{display:inline-flex;gap:7px;align-items:center}.key i{display:inline-block}
+.k1{width:13px;height:13px;border:3px solid #6a769a;border-radius:50%}.k2{width:24px;height:11px;border-radius:6px;background:#8593b5}.k3{height:16px;border-left:2px dashed var(--navy)}
+.chg{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;flex-wrap:wrap}.chg:first-of-type{border-top:0}.chg s{color:var(--soft)}.chg strong{font-size:17px}
+.rail .day{display:none}
+input[type=range]{width:100%;accent-color:var(--blue);height:34px;margin:0}
+.why{list-style:none;padding:0;margin:8px 0 0}.why li{padding:14px 0;border-top:1px solid var(--line)}.why li:first-child{border-top:0}
+.ask{display:flex;align-items:center;gap:10px;margin:12px 0 18px}.ask .big{font-size:26px}.ask .field{width:104px;text-align:left}
+.money td{padding:11px 0}.money td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.like{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.like b{display:block}
+.box{background:var(--field);border-radius:14px;padding:16px 18px}
+.opt{display:flex;gap:14px;border:2px solid var(--line);border-radius:16px;padding:18px 20px;cursor:pointer}.opt:has(input:checked){border-color:var(--blue);background:var(--field)}.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:2px 0 0}
+.steps{list-style:none;padding:0;margin:0}.steps li{display:flex;gap:14px;align-items:center;padding:13px 0;color:var(--soft)}.steps .on,.steps .ok{color:var(--navy);font-weight:500}
+.steps i{width:24px;height:24px;border-radius:50%;border:2.5px solid #d3dbec;flex:none;display:grid;place-items:center;font:700 13px Inter;color:#fff}.steps .on i{border-color:var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}.steps .ok i{background:var(--good);border-color:var(--good)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.foot{font-size:13px;color:var(--soft);padding:26px 0 30px;text-align:center}
+dialog{background:#fff;border:0;border-radius:20px;padding:28px;max-width:470px;width:calc(100% - 32px);color:var(--navy)}dialog .btn.alt{background:var(--tint)}dialog::backdrop{background:#0d1a4899}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:13px;padding:13px 20px;font-size:14px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}.in{padding:0 18px}.frame{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #e3e8f2;padding:8px 12px}.tabs hr{display:none}.top{gap:14px;padding:0 16px}.logo{width:auto}.who div{display:none}}
+@media(max-width:700px){.ln{grid-template-columns:minmax(0,1fr) auto}.ln .trk{grid-column:1/-1;order:5}.mhead{display:none}.mrow{grid-template-columns:minmax(0,1fr)}.hero.split{grid-template-columns:minmax(0,1fr)}.nums{text-align:left}h1{font-size:24px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo">AdSage</span><span class="here">Ads</span><div class="who"><div id="today"></div><span class="face" aria-hidden="true">R</span></div></header>
+<div class="frame"><nav class="tabs" id="tabs" aria-label="AdSage"></nav>
+<div><main class="in" id="main"></main>
+<footer class="in foot">Concept for the IIM Bangalore and Razorpay AI PM assignment, with sample data. Not a Razorpay product.</footer></div></div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), main=$('main'), dlg=$('dlg');
+
+/* ---------- sample data ----------
+   orders, aov, cod and refusal rates are invented.
+   lo and hi are the share of placed sales the forecast expects to be kept (simulated forecast).
+   Everything else on screen is worked out from these numbers, the spend and the margin. */
+const BASE = {
+  a:{name:'Diwali Kurta', shot:'Diwali_Kurta_v2', tag:'kurta diwali 2', spend:12000, days:7, orders:294, aov:1200, cod:.82, rc:.50, rp:.06, lo:.548, hi:.619, enough:true, proof:'294 orders this week and five weeks of deliveries'},
+  b:{name:'Linen Co-ord', shot:'Linen_Coord_Reels', tag:'linen-coord-reels', spend:8000, days:7, orders:164, aov:1200, cod:.24, rc:.28, rp:.05, lo:.854, hi:.939, enough:true, proof:'164 orders this week and four weeks of deliveries'},
+  c:{name:'New Year Anarkali', shot:'NewYear_Anarkali_1', tag:'ny anarkali', spend:4000, days:2, orders:18, aov:1900, cod:12/18, rc:.46, rp:.05, lo:.491, hi:.865, enough:false, proof:'18 orders in two days'}
+};
+const SAT = {days:5, orders:45, cod:33/45, lo:.608, hi:.702, enough:true, proof:'45 orders in five days and two similar ads you ran before'};
+const OLD = {tag:'cotton-set-oct', label:'cotton-set-oct (ended 28 Oct)'};
+const STORE = {rc:.40, rp:.05};           // Riya's average refusal rates, for the simple formula
+const PAST = [   // date, ad, what we said, what came in, right?
+  ['12 Dec','Satin Kurta','₹118 to ₹131','₹125',true],
+  ['8 Dec','Linen Co-ord','₹115 to ₹129','₹121',true],
+  ['2 Dec','Cotton Kurta Set','₹113 to ₹126','₹101',false],
+  ['26 Nov','Wedding Edit','₹122 to ₹138','₹131',true],
+  ['20 Nov','Printed Palazzo','₹70 to ₹88','₹79',true],
+  ['14 Nov','Chikankari Set','₹104 to ₹119','₹112',true],
+  ['5 Nov','Silk Dupatta','₹108 to ₹122','₹94',false],
+  ['30 Oct','Block Print Dress','₹96 to ₹112','₹104',true],
+  ['23 Oct','Velvet Lehenga','₹61 to ₹80','₹72',true],
+  ['15 Oct','Cotton Co-ord','₹110 to ₹125','₹117',true],
+  ['6 Oct','Navratri Chaniya','₹88 to ₹105','₹99',true]
+];
+const FRESH = () => ({view:'start', margin:40, ship:100, spend:{a:12000,b:8000,c:4000}, map:{a:BASE.a.tag,b:BASE.b.tag,c:''}, amount:4000, sat:false, formula:false, done:false, conn:null, pick:'suggest', applied:false, bad:false, manual:false, remind:false});
+let S = FRESH(), img = null, timer = 0;
+
+/* ---------- maths ---------- */
+const ad = id => {
+  const b = {...BASE[id], ...(id==='c'&&S.sat?SAT:{}), id, spend:S.spend[id]};
+  const placed = b.orders*b.aov, spent = b.spend*b.days, share = 1-(b.cod*b.rc+(1-b.cod)*b.rp), m = S.margin/100;
+  b.meta = placed/spent; b.share = share; b.kept = b.meta*share;
+  // everything below is rupees back for every ₹100 of ads, after product costs and return shipping. ₹100 is break-even.
+  b.ret = b.orders*b.cod*b.rc*S.ship/spent*100;
+  const back = s => b.meta*s*S.margin - b.ret*(1-s)/(1-share);
+  b.back = back(share); b.klo = back(b.lo); b.khi = back(b.hi); b.gross = b.meta*S.margin;
+  b.pays = spent/b.orders; b.safe = Math.max(0, Math.floor((b.aov*share*m - b.cod*b.rc*S.ship)/5)*5);
+  b.call = !b.enough?'wait' : b.back<100?'cut' : b.klo>110?'more' : 'hold';
+  return b;
+};
+const ads = () => ['a','b','c'].map(ad);
+const plan = () => {
+  const L = ads(), cuts = L.filter(x=>x.call==='cut').sort((p,q)=>p.back-q.back), ups = L.filter(x=>x.call==='more').sort((p,q)=>q.back-p.back);
+  if (cuts.length && ups.length) {
+    const from=cuts[0], to=ups[0], max=Math.max(1000,Math.floor((from.spend-1000)/1000)*1000), amt=Math.min(S.amount,max);
+    return {kind:'move', from, to, max, amt, gain:amt*7*(to.back-from.back)/100, ch:[[from,from.spend-amt],[to,to.spend+amt]]};
+  }
+  if (cuts.length) return {kind:'cut', cuts, ch:cuts.map(x=>[x,Math.round(x.spend*2/3/500)*500])};
+  return {kind:'none', ch:[]};
+};
+const inr = n => '₹'+Math.round(n).toLocaleString('en-IN'), x = n => n.toFixed(1)+'x', rng = b => `${inr(b.klo)} to ${inr(b.khi)}`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CALL = {cut:['bad','↓','Cut back'], more:['good','↑','Spend more'], wait:['warn','…','Wait'], hold:['plain','=','Keep as is']};
+const pill = c => `<span class="pill ${CALL[c][0]}"><span aria-hidden="true">${CALL[c][1]}</span>${CALL[c][2]}</span>`;
+const V2 = '<span class="v2">v2</span>';
+
+/* ---------- top menu ---------- */
+const I = {again:'<path d="M4 5v5h5M4.6 10a8 8 0 1 1-.4 4"/>', ads:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', past:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>', up:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>'};
+const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const nav = () => { const v=S.view, tab=(go,icon,label,on)=>`<button data-go="${go}" ${on?'aria-current="page"':''}>${ic(icon)}${label}</button>`;
+  $('tabs').innerHTML = tab(S.answered?'answer':'start','ads','My ads',!['history','connect','approve','about'].includes(v)) + tab('history','past','Past calls',v==='history') + tab(S.conn==='suggest'?'approve':'connect','link',`Connect Meta ${V2}`,v==='connect'||v==='approve') + '<hr>' + tab('about','info','About prototype',v==='about') + `<button data-act="restart">${ic('again')}Start again</button>`;
+  $('today').innerHTML = `<b>Riya's store</b><br><span class="muted">${S.sat?'Saturday 26 Dec':'Wednesday 23 Dec'}</span>`; };
+const crumb = (here, end='') => `<div class="crumb"><button data-go="${S.answered?'answer':'start'}">My ads</button><span aria-hidden="true">/</span><span>${here}</span><span class="end">${end}</span></div>`;
+
+const due = () => S.sat?'5 Jan':'2 Jan';   // about ten days after the change
+/* ---------- views ---------- */
+const shotTable = () => `<div class="card scroll"><h2>${img?'Your screenshot':'Sample screenshot'}</h2>${img?`<div class="shot" style="margin-top:12px"><img src="${img}" alt="The screenshot you uploaded"></div>`:`<table class="tbl sm" style="margin-top:8px"><tr><th>Campaign</th><th class="r">Budget</th><th class="r">Orders</th><th class="r">Return</th></tr>${['a','b','c'].map(k=>{const b=BASE[k];return `<tr><td>${b.shot}</td><td class="r">${inr(b.spend)}</td><td class="r">${b.orders}</td><td class="r">${(b.orders*b.aov/(b.spend*b.days)).toFixed(1)}</td></tr>`}).join('')}</table>`}</div>`;
+const v2bar = '<div class="v2bar"><span class="v2">v2</span>&nbsp; This part is planned for version 2. The first version works from screenshots alone.</div>';
+const changes = p => p.ch.map(([b,n])=>`<div class="chg"><b>${b.name}</b><span><s>${inr(b.spend)}</s> to <strong>${inr(n)}</strong><span class="day"> a day</span></span></div>`).join('');
+
+const V = {
+start: () => `<div class="crumb"><span>Check my ads</span></div><div class="cols"><div class="card">
+  <div class="hero"><h1 tabindex="-1">Which ads are really making you money?</h1><p>Meta counts an order when it's placed. We check which ones get paid for, delivered and kept.</p></div>
+  ${S.bad?`<div class="err" role="alert" style="margin-top:20px"><b>We couldn't read the budget column.</b> It looks cut off on the right. Try a wider screenshot, or <button class="link" style="padding:0;min-height:0" data-act="manual">type the three numbers in</button>.</div>`:''}
+  <div class="drop" id="drop"><span class="ico">${ic('up')}</span><h2>Upload a screenshot of Ads Manager</h2><p class="muted small">PNG or JPG. Make sure campaign name, budget and results are visible.</p>
+    <button class="btn" data-act="file">Upload screenshot</button><input type="file" id="file" accept="image/png,image/jpeg" hidden aria-label="Screenshot"></div></div>
+  <div class="rail">${shotTable()}<button class="btn alt wide" data-act="sample">Use the sample</button>
+   <p class="small muted">We only read what's in the picture. We can't see or change your Meta account.</p>
+   <p class="small muted">In this prototype, any picture you upload is read as the sample. <button class="link" style="padding:0;min-height:0" data-act="bad">See what a bad screenshot does</button></p></div></div>`,
+
+reading: () => `<div class="crumb"></div><div class="card" style="max-width:560px;margin:24px auto"><h1 tabindex="-1" style="margin-bottom:12px">${S.phase===2?'Checking your orders':'Reading your screenshot'}</h1><ul class="steps" aria-live="polite">${(S.phase===2?['Finding orders for each ad','Checking which parcels were paid for and delivered','Working out what you\'ll keep']:['Reading campaign names and budgets','Matching them to your Razorpay orders']).map((t,i)=>`<li class="${i<S.tick?'ok':i===S.tick?'on':''}"><i>${i<S.tick?'✓':''}</i>${t}</li>`).join('')}</ul></div>`,
+
+check: () => `${crumb('Check the details')}<div class="cols"><div class="card"><h1 tabindex="-1">Did we read this right?</h1><p class="muted" style="margin-top:8px">Fix anything that looks off. We'll remember these names next time.</p>
+  <div class="mhead"><span>Name on Meta</span><span>Name in Razorpay</span><span>Daily budget, ₹</span><span></span></div>
+  ${['a','b','c'].map(k=>{const b=BASE[k]; return `<div class="mrow"><b>${b.shot}</b>
+     <select class="field" id="map-${k}" data-map="${k}" aria-label="Razorpay name for ${b.shot}"><option value="">Pick a name</option>${[...['a','b','c'].map(j=>[BASE[j].tag,BASE[j].tag]),[OLD.tag,OLD.label]].map(([v,l])=>`<option value="${v}" ${S.map[k]===v?'selected':''}>${l}</option>`).join('')}</select>
+     <input class="field" type="number" data-spend="${k}" min="500" step="500" value="${S.spend[k]}" aria-label="Daily budget for ${b.shot}">
+     <span id="st-${k}">${match(k)}</span></div>`}).join('')}</div>
+  <div class="rail"><div class="card"><label for="margin"><h2>Of every ₹100 in sales, how much is left after product, packing and shipping?</h2></label>
+   <div class="ask"><span class="big">₹</span><input class="field big" type="number" id="margin" min="15" max="80" value="${S.margin}"></div>
+   <label for="ship"><h2>What does it cost you when a parcel comes back?</h2></label>
+   <div class="ask"><span class="big">₹</span><input class="field big" type="number" id="ship" min="0" max="500" step="10" value="${S.ship}"></div><p class="small muted" id="evenText"></p></div>
+   <div id="checkErr"></div><button class="btn wide" data-act="confirm">Looks right, continue</button>${shotTable()}</div></div>`,
+
+answer: () => { const p=plan(), L=ads(); let head, body, star=null;
+  if (p.kind==='move') { star=p.from; const best=[...L].filter(q=>q.enough).sort((m,n)=>n.meta-m.meta)[0].id===star.id;
+    const sure = star.khi<100?'is':'is probably';   // only say it outright when the whole range is below break-even
+    head = `${best?'Your best-looking ad':star.name} ${sure} losing money`;
+    body = `${star.name} shows ${x(star.meta)} on Meta. But after refused parcels, product costs and return shipping, every ₹100 you spend on it brings back about ${inr(star.back)}.`; }
+  else if (p.kind==='cut') { head = p.cuts.length>1?'Your ads aren\'t covering their cost':`${p.cuts[0].name} is losing money`; body = `For every ₹100 you spend, ${p.cuts.map(c=>`${c.name} brings back about ${inr(c.back)}`).join(' and ')}. There isn't a stronger ad to move the money to, so we'd spend less.`; }
+  else { head = 'No changes needed today'; body = 'Every ad we can judge brings back more than you spend on it. Leave the budgets alone.'; }
+  return `<div class="crumb"><span>This week, 3 ads</span><span class="end"><button data-go="check">Change budgets or margin</button></span></div>
+  <div class="cols"><div class="card"><div class="hero ${star?'split':''}"><div><h1 tabindex="-1">${head}</h1><p>${body}</p></div>${star?`<div class="nums"><div><b>${x(star.meta)}</b><span>Meta says</span></div><div><b>${inr(star.back)}</b><span>back per ₹100</span></div></div>`:''}</div>
+   <div class="sec"><h2>What you get back for every ₹100 of ads</h2>
+   <div class="key"><span><i class="k1"></i>If every order was kept</span><span><i class="k2"></i>What you'll really get</span><span><i class="k3"></i>Break-even, ₹100</span></div>
+   ${L.map(b=>{const P=v=>Math.min(100,Math.max(0,v/200*100)), c=CALL[b.call][0]; return `<div class="ln"><div><h3>${b.name}</h3><span class="small muted">${inr(moved(p,b))} a day<br>Meta says ${x(b.meta)}</span></div>
+     <div class="trk" role="img" aria-label="${b.name}: ${inr(b.gross)} if every order was kept, ${rng(b)} in reality, break-even is ₹100"><span class="be" style="left:${P(100)}%"></span><span class="rng ${c}" style="left:${P(b.klo)}%;width:${P(b.khi)-P(b.klo)}%"></span><span class="dot" style="left:${P(b.gross)}%"></span><span class="lab u" style="left:${P(b.gross)}%">${inr(b.gross)}</span><span class="lab d" style="left:${P((b.klo+b.khi)/2)}%">${rng(b)}</span></div>
+     <div>${pill(b.call)}</div><button class="link" data-ad="${b.id}" aria-label="See why, ${b.name}">See why</button></div>`}).join('')}</div></div>
+  <div class="rail">${rail(p)}</div></div>`; },
+
+ad: () => { const b=ad(S.ad), c=b.id==='c', early=c&&!S.sat, f=b.meta*(1-(b.cod*STORE.rc+(1-b.cod)*STORE.rp))*S.margin-b.orders*b.cod*STORE.rc*S.ship/(b.spend*b.days)*100;
+  return `${crumb(b.name)}<div class="cols"><div class="card">
+  <div class="hero split"><div><h1 tabindex="-1">${early?`${b.name}: too early to call`:b.kept<b.meta*.8?`Why ${b.name} earns less than Meta shows`:`Why ${b.name} holds up`}</h1></div><div class="nums"><div><b>${x(b.meta)}</b><span>Meta says</span></div><div><b>${rng(b)}</b><span>back per ₹100</span></div></div></div>
+  ${early?`<div class="sec stack"><p style="font-size:16.5px;max-width:64ch">${b.orders} orders in two days isn't enough. Every ₹100 could bring back anywhere from ${rng(b)}, so it might be your best ad or a losing one.</p><p style="max-width:64ch">Leave the budget alone for about three days. We'll look again after 25 more orders.</p>
+     <div><h2>Where this range comes from</h2><p class="small muted" style="margin-top:6px">Most of these parcels haven't arrived yet, so we looked at your two past ads most like this one.</p>
+      <div class="like"><div class="box"><b>Rakhi Anarkali, August</b><span class="small muted">Similar price and buyers. Every ₹100 of ads brought back ₹90.</span></div><div class="box"><b>Wedding Edit, November</b><span class="small muted">Similar style, fewer COD orders. Every ₹100 of ads brought back ₹131.</span></div></div></div>
+     <div><button class="link" data-act="formula" aria-expanded="${S.formula}">What would a simple formula say?</button>${S.formula?`<div class="box"><span class="big">${inr(f)}</span><p class="small" style="margin-top:8px;max-width:62ch">That's what you'd get if this ad had your average refusal rate. It looks certain, but with only ${b.orders} orders, two or three refused parcels would change it. That's why we give a range and say wait.</p></div>`:''}</div></div>`
+  :`<div class="sec"><h2>Where each ₹100 of ads goes</h2><table class="tbl money"><tr><td>Orders placed, which is what Meta counts</td><td>${inr(b.meta*100)}</td></tr><tr><td>Refused or refunded</td><td>−${inr(b.meta*100*(1-b.share))}</td></tr><tr><td>Product, packing and shipping</td><td>−${inr(Math.round(b.meta*100)-Math.round(b.meta*100*(1-b.share))-Math.round(b.ret)-Math.round(b.back))}</td></tr><tr><td>Return shipping on refused parcels</td><td>−${inr(b.ret)}</td></tr><tr><td><b>What you get back</b></td><td><b>${inr(b.back)}</b></td></tr></table></div><div class="sec"><h2>Why we think so</h2><ul class="why">
+     ${c?`<li>${b.orders} orders are in now, up from 18. The range is much narrower now: ${rng(b)}.</li>`:''}
+     <li>${Math.round(b.cod*100)} of every 100 orders are cash on delivery.${b.id==='a'?` For Linen Co-ord it's ${Math.round(BASE.b.cod*100)}.`:''}</li>
+     <li>${c?`Your two earlier ads like this had ${Math.round(b.rc*100)} of every 100 COD parcels refused. Most of these parcels are still on their way.`:`${Math.round(b.rc*100)} of every 100 COD parcels from this ad have been refused so far.`}</li></ul></div>`}</div>
+  <div class="rail"><div class="card stack"><div>${pill(b.call)}</div>
+    ${early?`<div><p class="big">${b.orders} orders</p><p class="small muted" style="margin-top:6px">so far, in two days. You pay ${inr(b.pays)} for each one.</p></div>`
+    :`<div><p class="small muted">Most you should pay for an order</p><p class="big" style="margin:4px 0 8px">${inr(b.safe)}</p><p class="small">You pay ${inr(b.pays)} now. Above ${inr(b.safe)}, this ad loses money.</p></div><p class="small muted">${c?'We\'re less sure about this one, because it\'s new.':'We\'re fairly sure about this one.'} It's based on ${b.proof}.</p>${b.call==='hold'?`<p class="small"><b>Keep the budget at ${inr(b.spend)} a day.</b> It's about breaking even, so there's no reason to spend more yet.</p>`:''}`}</div>
+   ${early?`${S.remind?'<div class="card"><span class="pill good">✓ Reminder set for Saturday</span></div>':'<button class="btn wide" data-act="remind">Remind me on Saturday</button>'}<div class="card stack"><p class="small"><b>Demo shortcut.</b> See what happens once more orders come in.</p><button class="btn alt wide" data-act="sat">Skip to Saturday</button></div>`:'<button class="btn wide" data-go="answer">Back to my ads</button>'}</div></div>`; },
+
+todo: () => { const p=plan(); if(!p.ch.length) return V.answer();
+  return `${crumb('Make the change')}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">${S.done?'Got it, thanks':`${p.ch.length===1?'One change':'Two changes'} to make in Ads Manager`}</h1><p>${S.done?`Deliveries should settle by ${due()}uary. We'll compare them with our estimate then, and you'll see how it turned out under Past calls.`:'Open Ads Manager, set these daily budgets, then come back and tell us.'}</p></div>
+   <div class="sec">${changes(p)}</div>${S.msg&&!S.done?`<div class="box" style="margin-top:14px"><p class="small muted">Message for your ads person</p><p id="copied" style="margin-top:4px;user-select:all">${S.msg}</p></div>`:''}</div>
+  <div class="rail">${S.done?'<button class="btn wide" data-go="history">See past calls</button><button class="btn alt wide" data-act="undone">I haven\'t done it yet</button>':'<button class="btn wide" data-act="done">I\'ve done this</button><button class="btn alt wide" data-act="copy">Copy for my ads person</button>'}
+   ${S.conn?'':`<div class="card stack"><div><h2>Tired of doing this by hand? ${V2}</h2><p class="small muted" style="margin-top:8px">Connect Meta and you can approve changes from here. This comes in version 2.</p></div><button class="btn alt wide" data-go="connect">Preview Connect Meta</button></div>`}</div></div>`; },
+
+connect: () => S.conn?`${crumb('Connect Meta')}${v2bar}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">Meta is connected</h1><p>You chose "${S.conn==='view'?'View only':'View and suggest changes'}". ${S.conn==='view'?'We read your spend and never change anything.':'Nothing moves until you approve it.'}</p></div></div><div class="rail"><button class="btn wide" data-go="${S.conn==='suggest'?'approve':'answer'}">${S.conn==='suggest'?'See suggested changes':'Back to my ads'}</button><button class="btn alt wide" data-act="disconnect">Disconnect</button></div></div>`
+  :`${crumb('Connect Meta')}${v2bar}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">Choose what we can do</h1><p>You decide how much access to give, and you can take it back any time.</p></div>
+   <div class="stack sec" role="radiogroup" aria-label="Access">
+   <label class="opt"><input type="radio" name="pick" value="view" ${S.pick==='view'?'checked':''}><span><b>View only</b><br><span class="small muted">We read your spend, so you can stop sending screenshots.</span></span></label>
+   <label class="opt"><input type="radio" name="pick" value="suggest" ${S.pick==='suggest'?'checked':''}><span><b>View and suggest changes</b><br><span class="small muted">We prepare budget changes. Nothing moves until you approve it.</span></span></label></div></div>
+  <div class="rail"><div class="card"><h2>Your data stays yours</h2><p class="small muted" style="margin-top:8px">We never use your data to help another brand. We never see your Meta password.</p></div><button class="btn wide" data-act="meta">Continue to Meta</button><button class="btn alt wide" data-go="${S.answered?'answer':'start'}">Not now</button></div></div>`,
+
+approve: () => { const p=plan(), top=`${crumb('Approve changes','<button data-act="disconnect">Disconnect Meta</button>')}${v2bar}`;
+  if(!p.ch.length) return `${top}<div class="card"><div class="hero"><h1 tabindex="-1">Nothing needs your approval</h1><p>Every ad we can judge brings back more than you spend on it. We'll let you know if that changes.</p></div></div>`;
+  if(S.declined) return `${top}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">Okay, we'll leave the budgets alone</h1><p>What made you say no? It helps us with the next one.</p></div><div class="stack sec">${S.reason?`<div class="box"><b>Thanks, noted.</b><p class="small muted" style="margin-top:4px">You said: ${S.reason}</p></div>`:['The timing is wrong','I know something you don\'t','The numbers look off'].map(t=>`<button class="btn alt" data-act="reason" data-say="${esc(t)}">${t}</button>`).join('')}</div></div><div class="rail"><button class="btn wide" data-go="answer">Back to my ads</button><button class="btn alt wide" data-act="undecline">Show the changes again</button></div></div>`;
+  return `${top}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">${S.applied?'Done. Your budgets have changed.':'Ready for your approval'}</h1><p>${p.kind==='move'?`Your total for these two stays at ${inr(p.from.spend+p.to.spend)} a day.`:`This takes ${inr(p.ch.reduce((s,[b,n])=>s+b.spend-n,0))} a day off your spend.`}${S.applied?` Changed at ${S.at}. We'll check deliveries on ${due()}uary.`:' Nothing moves until you say yes.'}</p></div><div class="sec">${changes(p)}</div></div>
+  <div class="rail">${S.applied?'<button class="btn wide" data-go="history">See past calls</button><button class="btn alt wide" data-act="undo">Undo</button>':`<button class="btn wide" data-act="approve">Approve ${p.ch.length>1?'both changes':'this change'}</button><div class="pair"><button class="btn alt" data-go="answer">Edit</button><button class="btn alt" data-act="decline">Decline</button></div>`}</div></div>`; },
+
+history: () => { const p=plan(), open=(S.done||S.applied)&&p.ch.length;
+  return `${crumb('Past calls')}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">We got ${PAST.filter(r=>r[4]).length} of your last ${PAST.length} calls right</h1><p>Once parcels are delivered or refused, we check what we told you against what happened.</p></div>
+  <div class="scroll sec"><table class="tbl"><tr><th>Date</th><th>Ad</th><th>We said ₹100 would bring back</th><th>It brought back</th><th></th></tr>
+  ${open?p.ch.map(([b])=>`<tr><td>${S.sat?'26':'23'} Dec</td><td>${b.name}</td><td>${rng(b)}</td><td class="muted">Checking on ${due()}</td><td><span class="pill plain">Waiting</span></td></tr>`).join(''):''}
+  ${PAST.slice(0,S.all?99:5).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td><span class="pill ${r[4]?'good':'bad'}">${r[4]?'✓ Right':'✕ Missed'}</span></td></tr>`).join('')}</table></div>${S.all?'':`<button class="link" data-act="all">Show all ${PAST.length} calls</button>`}</div>
+  <div class="rail"><div class="card"><h2>What we learned from the two misses</h2><p class="small" style="margin-top:10px">Silk Dupatta and Cotton Kurta Set both went out in weeks when deliveries ran late, and more people refused their parcels.</p><p class="small" style="margin-top:10px">We now watch for late deliveries and widen the range when we see them.</p></div></div></div>`; },
+
+about: () => `${crumb('About this prototype')}<div class="cols"><div class="card"><div class="hero"><h1 tabindex="-1">What's real and what isn't</h1><p>Riya, her store and all the numbers are made up, including ₹100 for return shipping and the past calls.</p></div>
+  <div class="sec"><h2>What works</h2><ul class="why"><li>Change the budgets, the money left from each ₹100 or the return shipping cost, and the numbers and advice update.</li><li>Change how much to move, and the expected result updates.</li><li>Wrong name matches are caught before anything is worked out.</li></ul></div>
+  <div class="sec"><h2>What's simulated</h2><ul class="why"><li>Reading the screenshot. Any picture gives the sample ads.</li><li>The forecast ranges. A real version would learn them from Riya's own orders and deliveries.</li><li>Connecting to Meta and changing budgets.</li></ul></div></div>
+  <div class="rail"><div class="card"><h2>First version</h2><p class="small" style="margin-top:8px">Upload a screenshot, confirm the ads, get one move or "wait", make the change yourself, and see how past calls turned out.</p></div>
+  <div class="card"><h2>Version 2 ${V2}</h2><p class="small" style="margin-top:8px">Connect Meta, then approve, edit, decline or undo a change from here.</p></div></div></div>`
+};
+
+function match(k){ return S.map[k]===BASE[k].tag?`<span class="pill good">✓ ${BASE[k].orders} orders</span>`:'<span class="pill warn">Please check</span>'; }
+function moved(p,b){ const c=(S.done||S.applied)&&p.ch.find(([q])=>q.id===b.id); return c?c[1]:b.spend; }
+function rail(p){
+  if((S.done||S.applied)&&p.ch.length) return `<div class="card"><span class="pill good">✓ Budgets changed</span><div style="margin:14px 0 6px">${changes(p)}</div><p class="small muted">Deliveries take about ten days to settle. We'll check on ${due()}uary and tell you if we got it right.</p></div><button class="btn wide" data-go="history">See past calls</button><button class="btn alt wide" data-act="${S.applied?'undo':'undone'}">${S.applied?'Undo':'I haven\'t done it yet'}</button>`;
+  const go=S.conn==='suggest'?'approve':'todo', label=S.conn==='suggest'?'Review and approve':'Show me how';
+  if(S.skip&&p.ch.length) return `<div class="card stack"><h2>Okay, nothing has changed</h2><p class="small muted">The suggestion is still here if you want it.</p><button class="btn alt wide" data-act="unskip">Show it again</button></div>`;
+  if(p.kind==='move') return `<div class="card"><h2>Move <span id="amtT">${inr(p.amt)}</span> a day to ${p.to.name}</h2>
+    <p class="big" id="gainT" style="margin-top:16px;color:var(--good)">${gain(p)}</p><p class="small muted" style="margin:4px 0 12px">more money kept each week, after costs, if ${p.to.name} keeps performing.</p>
+    <div id="chgT">${changes(p)}</div>
+    <label class="small muted" for="amt">Change the amount</label><input type="range" id="amt" min="1000" max="${p.max}" step="1000" value="${p.amt}"><p class="small" id="jump" style="color:var(--warn)">${jump(p)}</p></div>
+    <button class="btn wide" data-go="${go}">${label}</button><div class="pair"><button class="btn alt" data-ad="${p.from.id}">See why</button><button class="btn alt" data-act="later">Not now</button></div>`;
+  if(p.kind==='cut') return `<div class="card"><h2>Spend less for now</h2><p class="small muted" style="margin:8px 0 10px">Bring these down by about a third and look again in a week.</p>${changes(p)}</div><button class="btn wide" data-go="${go}">${label}</button><button class="btn alt wide" data-act="later">Not now</button>`;
+  return `<div class="card"><h2>Nothing to change</h2><p class="small muted" style="margin-top:8px">We'll look again when you send the next screenshot, or once more orders come in for your newest ad.</p></div><button class="btn wide" data-ad="c">Check the newest ad</button>`;
+}
+function gain(p){return '+'+inr(Math.round(p.gain/500)*500)}
+function jump(p){return p.amt>p.to.spend*.5?`That's a big jump for ${p.to.name}. Ads often do worse when the budget rises quickly, so smaller steps are safer.`:''}
+
+/* ---------- running it ---------- */
+const draw = (focus=true) => { nav(); main.innerHTML=V[S.view](); if(S.view==='check') even();
+  if(focus){ main.querySelector('h1')?.focus({preventScroll:true}); scrollTo(0,0); } };
+const go = v => { clearTimeout(timer); if(v==='answer'&&!S.answered) v='start'; S.view=v; draw(); };
+const even = () => { const t=$('evenText'), ok=S.margin>=15&&S.margin<=80&&S.ship>=0&&S.ship<=500; if(t) t.textContent = ok?'We use these to work out what each ad really earns you.':'Use 15 to 80 for the first one, and 0 to 500 for the second.'; };
+let tt=0; const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),3200); };
+const run = (phase,n,next) => { S.phase=phase; S.tick=0; S.view='reading'; draw(); const step=()=>{ S.tick++; if(S.tick>=n){ draw(false); timer=setTimeout(()=>go(next),350); } else { draw(false); timer=setTimeout(step,800); } }; timer=setTimeout(step,800); };
+const problems = () => { const m=S.map, used=Object.values(m);
+  for(const k of ['a','b','c']) { const b=BASE[k];
+    if(!m[k]) return `Pick the matching name for ${b.shot} first. "${b.tag}" looks closest.`;
+    if(m[k]===OLD.tag) return `cotton-set-oct ended on 28 October, so it can't be ${b.shot}. Pick another name.`;
+    if(used.filter(v=>v===m[k]).length>1) return `Two ads are matched to "${m[k]}". Each ad needs its own name.`;
+    const t=Object.values(BASE).find(v=>v.tag===m[k]); if(t.tag!==b.tag) return `${b.shot} shows ${b.orders} orders on Meta, but "${t.tag}" has ${t.orders} in Razorpay. Those don't look like the same ad.`;
+    if(!(S.spend[k]>=500)) return `Check the daily budget for ${b.shot}. It should be at least ₹500.`; }
+  if(!(S.margin>=15&&S.margin<=80)) return 'Money left from every ₹100 should be between 15 and 80.'; if(!(S.ship>=0&&S.ship<=500)) return 'Return shipping should be between ₹0 and ₹500 a parcel.'; return ''; };
+const load = f => { if(!f) return; if(!/^image\/(png|jpeg)$/.test(f.type)) return toast('That file isn\'t a PNG or JPG. Try a screenshot.'); const r=new FileReader(); r.onload=()=>{ img=r.result; S.bad=false; run(1,2,'check'); }; r.onerror=()=>toast('We couldn\'t open that file. Try another one.'); r.readAsDataURL(f); };
+
+const A = {
+  file:()=>$('file').click(), sample:()=>{img=null;S.bad=false;run(1,2,'check')}, all:()=>{S.all=true;draw(false)}, bad:()=>{S.bad=true;draw()}, manual:()=>{img=null;S.bad=false;go('check');toast('Check each daily budget, then continue.')},
+  confirm:()=>{ const e=problems(); if(e){ $('checkErr').innerHTML=`<div class="err" role="alert">${esc(e)}</div>`; return; } S.answered=true; S.done=S.applied=S.declined=S.skip=false; S.msg=''; run(2,3,'answer'); },
+  formula:()=>{S.formula=!S.formula;draw(false)}, remind:()=>{S.remind=true;draw(false);toast('We\'ll remind you on Saturday.')}, sat:()=>{S.sat=true;draw();toast('It\'s Saturday. 27 more orders have come in.')},
+  later:()=>{S.skip=true;draw(false)}, unskip:()=>{S.skip=false;draw(false)}, done:()=>{S.done=true;draw()}, undone:()=>{S.done=false;draw()},
+  copy:async()=>{ const t='Please update the daily budgets: '+plan().ch.map(([b,n])=>`${BASE[b.id].shot} from ${inr(b.spend)} to ${inr(n)}`).join(', ')+'.'; S.msg=t; draw(false); try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into WhatsApp.')}catch{toast('Copy the message from the card.')} },
+  meta:()=>{ dlg.innerHTML=`<div class="stack"><h2 id="dlgt" style="font-size:20px">Next, Riya signs in on Meta</h2><p>Meta's own page would open here and ask her to let AdSage:</p><div class="box"><p>✓ See her ads and what she spends</p>${S.pick==='view'?'':'<p style="margin-top:8px">✓ Change daily budgets, only after she approves</p>'}</div><p class="small muted">We never see her password. This prototype doesn't open Meta, so you can carry on.</p><div class="pair"><button class="btn alt" data-act="close">Cancel</button><button class="btn" data-act="allow">Continue</button></div></div>`; dlg.showModal(); },
+  close:()=>dlg.close(), allow:()=>{ dlg.close(); S.conn=S.pick; S.applied=S.declined=false; if(!S.answered){S.map.c=BASE.c.tag;S.answered=true} go(S.conn==='suggest'?'approve':'answer'); toast('Meta connected.'); },
+  disconnect:()=>{S.conn=null;S.applied=S.declined=false;go('connect');toast('Disconnected. We can no longer see your Meta account.')},
+  approve:()=>{S.at=new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});S.applied=true;draw()}, undo:()=>{S.applied=false;draw();toast('Budgets are back to where they were.')},
+  decline:()=>{S.declined=true;S.reason='';draw()}, undecline:()=>{S.declined=false;draw()}, reason:b=>{S.reason=b.dataset.say;draw()},
+  restart:()=>{S=FRESH();img=null;go('start')}
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.ad){S.ad=b.dataset.ad;go('ad')} else if(b.dataset.go) go(b.dataset.go); else if(b.dataset.act) A[b.dataset.act]?.(b); });
+document.addEventListener('input',e=>{ const t=e.target, d=t.dataset;
+  if(d.spend) S.spend[d.spend]=+t.value; if(t.id==='margin'||t.id==='ship'){S[t.id]=t.value===''?NaN:+t.value;even()}
+  if(t.id==='amt'){ S.amount=+t.value; S.done=S.applied=false; S.msg=''; const p=plan(); $('amtT').textContent=inr(p.amt); $('gainT').textContent=gain(p); $('chgT').innerHTML=changes(p); $('jump').textContent=jump(p); } });
+document.addEventListener('change',e=>{ const t=e.target; if(t.dataset.map){ const k=t.dataset.map; S.map[k]=t.value; $('st-'+k).innerHTML=match(k); $('checkErr').innerHTML=''; }
+  if(t.name==='pick') S.pick=t.value; if(t.id==='file') load(t.files[0]); });
+document.addEventListener('dragover',e=>{ if($('drop')){e.preventDefault();$('drop').classList.add('over')} });
+document.addEventListener('dragleave',()=>$('drop')?.classList.remove('over'));
+document.addEventListener('drop',e=>{ if($('drop')){e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0])} });
+
+const hot = window.claude?.hot; hot?.snapshot?.(()=>S);
+const start = d => { if(d&&d.view) S={...FRESH(),...d,view:d.view==='reading'?'start':d.view}; draw(false); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
